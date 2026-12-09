@@ -9,7 +9,7 @@ const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const rand = (a = 1, b = 0) => b + Math.random() * (a - b);
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 const rgb = (hex) => [(hex >> 16) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
-const [COBALT, YELLOW, RED, NAVY, SKY, WHITE, STEEL] = [0x2f66ff, 0xf7c81e, 0xe5303a, 0x0a1a3f, 0x7fe0ff, 0xffffff, 0xc9d4e8].map(rgb);
+const [COBALT, YELLOW, RED, NAVY, SKY, WHITE, STEEL] = [0x4d70bd, 0xe8cd88, 0xc4544b, 0x17213d, 0xb0d6e3, 0xffffff, 0xc9d4e8].map(rgb);
 
 /* Sticker artwork: the page's own SVG art, drawn once into a 4 by 4 sheet */
 async function stickerSheet() {
@@ -142,8 +142,8 @@ vec3 facing(int i) {
 }
 vec3 tint(int i) {
   if (i == 1) return c1;
-  if (i == 0) return seed.y > .86 ? vec3(1.) : vec3(1., .81, .12);
-  if (i == 2) return flow > 0. && sin(flow * 14. - time * 5.) > 0. ? vec3(.5, .88, 1.) : c2;
+  if (i == 0) return seed.y > .86 ? vec3(1.) : vec3(.96, .8, .4);
+  if (i == 2) return flow > 0. && sin(flow * 14. - time * 5.) > 0. ? vec3(.69, .84, .89) : c2;
   return i == 3 ? c3 : vec3(1.);
 }
 float tinted(int i) { return i == 4 ? 0. : i == 0 ? 1.06 : 1.; }

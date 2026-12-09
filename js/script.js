@@ -27,7 +27,7 @@ function splitWords(line) {
   line.innerHTML = line.textContent.split(" ").map((word) => `<span><span>${word}</span></span>`).join(" ");
   return $$("span > span", line);
 }
-import("./swarm.js")
+import("./swarm.js?v=5")
   .then(({ createSwarm }) => createSwarm($("#swarm"), { lines: ["ABDULAZIZ", "ABDULDAIM"], nodes: CITY_NODES, pipes: CITY_PIPES }))
   .then(({ state }) => {
     landing.classList.add("has-swarm");
@@ -36,7 +36,7 @@ import("./swarm.js")
     gsap.from(".intro .tagline, .intro .actions", { y: 40, autoAlpha: 0, duration: 0.9, ease: "expo.out", stagger: 0.12, delay: 1.5 });
     const story = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: landing, start: "top top", end: "bottom bottom", scrub: 0.7 } });
     story.to(".intro", { yPercent: -18, autoAlpha: 0, duration: 0.35 }, 0.15);
-    [["engine", "#0a1a3f"], ["water", "#f7c81e"], ["ball", "#0f7a41"]].forEach(([key, color], i) => {
+    [["engine", "#17213d"], ["water", "#ecc65a"], ["ball", "#3b7254"]].forEach(([key, color], i) => {
       const line = `.chapter-${key}`, words = splitWords($(line)), at = 0.15 + i * 1.6;
       story.to(state, { stage: i + 1, duration: 1 }, at)
         .to(scene, { backgroundColor: color, duration: 0.35 }, at + 0.3)
@@ -58,7 +58,7 @@ import("./swarm.js")
 
 /* 3D engines. Without WebGL, or opened straight from disk, the foil stands on its own. */
 const engines = {};
-import("./engine.js").then(({ createEngine }) => {
+import("./engine.js?v=5").then(({ createEngine }) => {
   engines.hero = createEngine($("#hero-engine"));
   engines.big = createEngine($("#big-engine"));
   engines.big.set({ yaw: 0.55, tilt: 0.22 });
@@ -77,7 +77,7 @@ function stick(sticker, then) {
   gsap.timeline({ onComplete: then })
     .to(sticker, { x: 0, y: 0, rotation: 0, scale: 1.07, duration: calm ? 0 : 0.28, ease: "power3.out" })
     .to(sticker, { scale: 1, duration: calm ? 0 : 0.5, ease: "back.out(3)" });
-  if (first && !calm) gsap.fromTo(sticker.parentElement, { borderColor: "#fff" }, { borderColor: "#f7c81e", duration: 1.2 });
+  if (first && !calm) gsap.fromTo(sticker.parentElement, { borderColor: "#fff" }, { borderColor: "#ecc65a", duration: 1.2 });
 }
 $$("[data-loose]").forEach((sticker) => {
   const slot = sticker.parentElement;
@@ -159,8 +159,8 @@ city.innerHTML = CITY_PIPES.map(([a, b], i) => {
   return `<g class="pipe" role="button" tabindex="0" data-pipe="${i}" aria-label="Pipe from ${CITY_NODES[a].label} to ${CITY_NODES[b].label}">${line("wall")}${line("water")}${line("hit")}</g>`;
 }).join("") + Object.entries(CITY_NODES).map(([id, n]) => {
   const [x, y] = at(id), r = { reservoir: 50, junction: 22, district: 45 }[n.kind];
-  const fill = { reservoir: "#0b3fd1", junction: "#fff", district: "#fff" }[n.kind];
-  const level = n.kind === "district" ? `<clipPath id="clip-${id}"><circle cx="${x}" cy="${y}" r="${r - 4}"/></clipPath><rect id="level-${id}" clip-path="url(#clip-${id})" x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 2}" fill="${n.critical ? "#ff8d86" : "#7fe0ff"}"/><text class="pct" id="pct-${id}" x="${x}" y="${y + 10}"></text>` : "";
+  const fill = { reservoir: "#2a4a94", junction: "#fff", district: "#fff" }[n.kind];
+  const level = n.kind === "district" ? `<clipPath id="clip-${id}"><circle cx="${x}" cy="${y}" r="${r - 4}"/></clipPath><rect id="level-${id}" clip-path="url(#clip-${id})" x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 2}" fill="${n.critical ? "#eaa59e" : "#b0d6e3"}"/><text class="pct" id="pct-${id}" x="${x}" y="${y + 10}"></text>` : "";
   const label = n.kind === "junction" ? "" : `<text ${n.kind === "district" ? `class="beside" x="${x + r + 14}" y="${y + 10}"` : `x="${x}" y="${y + r + 34}"`}>${n.label.replace(" Reservoir", "")}</text>`;
   return `<g class="node" pointer-events="none"><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>${level}${label}</g>`;
 }).join("");
@@ -213,7 +213,7 @@ if (!calm) {
 /* Seasons: one dot per match, grouped by result */
 const pitch = $("#pitch"), pen = pitch.getContext("2d"), seasonSlider = $("#season");
 const dots = Array.from({ length: 380 }, () => ({ x: 0, y: 0, size: 1 }));
-const COLORS = { h: "#f7c81e", d: "#ffffff", a: "#0a1a3f" };
+const COLORS = { h: "#ecc65a", d: "#ffffff", a: "#17213d" };
 let season = 0, playing = null;
 function drawPitch() {
   const { width: w, height: h } = pitch, scale = Math.min(devicePixelRatio || 1, 2);
@@ -279,11 +279,11 @@ seasonSlider.addEventListener("input", () => { stopSeasons(); showSeason(seasonS
 
 /* Weather: same Open-Meteo requests and wording as weather_service.py */
 const WEATHER = { 0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow", 80: "Light rain showers", 81: "Rain showers", 82: "Heavy rain showers", 95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Thunderstorm with heavy hail" };
-const SUN = '<circle cx="20" cy="20" r="10" fill="#f7c81e"/><path d="M20 1v5M20 34v5M1 20h5M34 20h5M6.500 6.500l3.500 3.500M30 30l3.500 3.500M6.500 33.500l3.500-3.500M30 10l3.500-3.500"/>';
+const SUN = '<circle cx="20" cy="20" r="10" fill="#ecc65a"/><path d="M20 1v5M20 34v5M1 20h5M34 20h5M6.500 6.500l3.500 3.500M30 30l3.500 3.500M6.500 33.500l3.500-3.500M30 10l3.500-3.500"/>';
 const CLOUD = '<path d="M11 29a7 7 0 0 1 0-14 10 10 0 0 1 19-2 8 8 0 0 1 1 16z" fill="#fff"/>';
 function skyIcon(code) {
   const art = code <= 1 ? SUN : code === 2 ? `<g transform="translate(13 -7) scale(.75)">${SUN}</g>${CLOUD}` : code < 50 ? CLOUD : CLOUD + (code >= 71 && code <= 75 ? '<path d="M12 36h.1M21 36h.1M30 36h.1"/>' : code >= 95 ? '<path d="m22 27-5 7h6l-4 6"/>' : '<path d="m13 33-2 6M22 33l-2 6M31 33l-2 6"/>');
-  return `<svg class="sky-icon" viewBox="0 0 40 40" fill="none" stroke="#0a1a3f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${art}</svg>`;
+  return `<svg class="sky-icon" viewBox="0 0 40 40" fill="none" stroke="#17213d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${art}</svg>`;
 }
 const getJSON = async (url, params) => {
   const response = await fetch(`${url}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(10000) });

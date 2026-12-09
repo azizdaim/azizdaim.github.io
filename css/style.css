@@ -3,14 +3,14 @@
 @property --peel { syntax: "<length>"; inherits: true; initial-value: 0px; }
 
 :root {
-  --cobalt: #0b3fd1;
-  --yellow: #f7c81e;
-  --red: #d91f27;
-  --navy: #0a1a3f;
-  --pitch: #0f7a41;
-  --sky: #7fe0ff;
+  --cobalt: #2a4a94;
+  --yellow: #ecc65a;
+  --red: #b04339;
+  --navy: #17213d;
+  --pitch: #3b7254;
+  --sky: #b0d6e3;
   --white: #fff;
-  --foil: linear-gradient(115deg, #ff5d6c, #ffd84a 22%, #8ff0c0 40%, #7fe0ff 56%, #b48bff 74%, #ff7ac2 88%, #ffd84a);
+  --foil: linear-gradient(115deg, #e2939a, #ecd28a 22%, #b3dcc8 40%, #b0d6e3 56%, #bbaadd 74%, #dfa9c6 88%, #ecd28a);
   --display: "Bowlby One", "Arial Black", sans-serif;
   --gutter: clamp(1rem, 3vw, 2.75rem);
   --nav: 3.5rem;
@@ -137,10 +137,10 @@ h1 { color: var(--yellow); font-size: min(6rem, 11vw); line-height: .9; }
 .pick > span:first-child:not(.pick) { margin-right: .35rem; font-weight: 800; }
 .pick button { min-height: 2.75rem; padding: .35rem .9rem; border: 3px solid currentColor; background: none; font-weight: 800; cursor: pointer; transition: background .25s, color .25s; }
 .pick button:hover, .pick button[aria-pressed="true"] { background: var(--pick, var(--yellow)); border-color: var(--pick, var(--yellow)); color: var(--pick-ink, var(--navy)); }
-.life-chart { width: 100%; height: clamp(5.5rem, 15vh, 9rem); background: #16295c; overflow: visible; }
+.life-chart { width: 100%; height: clamp(5.5rem, 15vh, 9rem); background: #243357; overflow: visible; }
 .life-chart path { vector-effect: non-scaling-stroke; fill: none; }
-.life-chart .band-amber { fill: #5a5230; }
-.life-chart .band-red { fill: #6d1f38; }
+.life-chart .band-amber { fill: #575138; }
+.life-chart .band-red { fill: #64303d; }
 .line-true { stroke: var(--white); stroke-width: 2; stroke-dasharray: 5 5; }
 .line-model { stroke: var(--sky); stroke-width: 4; }
 .line-now { stroke: var(--yellow); stroke-width: 3; }
@@ -173,7 +173,7 @@ input[type="range"]::-moz-range-thumb { width: 1.4rem; height: 1.8rem; border: 4
 .node .pct { font: 400 27px var(--display); stroke: none; }
 
 /* Seasons */
-.seasons { --thumb: var(--cobalt); display: grid; gap: 1.5rem; padding: clamp(5rem, 11vh, 7rem) var(--gutter) 4rem; background: repeating-linear-gradient(90deg, #0f7a41 0 8.333vw, #0c7039 8.333vw 16.666vw); }
+.seasons { --thumb: var(--cobalt); display: grid; gap: 1.5rem; padding: clamp(5rem, 11vh, 7rem) var(--gutter) 4rem; background: repeating-linear-gradient(90deg, #3b7254 0 8.333vw, #346850 8.333vw 16.666vw); }
 .seasons-copy { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1rem 3rem; align-items: end; }
 .seasons-copy p { font-size: 1.25rem; }
 .pitch { border: 5px solid var(--white); }

@@ -17,7 +17,7 @@ function studioLight(renderer) {
   panel(0, 8, 2, 12, 5, 0xffffff, 7);
   panel(-8, 1, 5, 3, 9, 0x9fd8ff, 5);
   panel(8, 2, 4, 3, 8, 0xffd9a0, 5);
-  panel(0, -7, 0, 12, 8, 0x3a6cff, 1.5);
+  panel(0, -7, 0, 12, 8, 0x7288bb, 1.5);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const texture = pmrem.fromScene(room, 0.03).texture;
   pmrem.dispose();
@@ -59,10 +59,10 @@ export function createEngine(root) {
   // Cut open toward the viewer so the stages show
   const CUT = [Math.PI * 0.64, Math.PI * 1.3];
   const cowl = [v(1.26, 1.95), v(1.4, 1.86), v(1.48, 1.45), v(1.48, 0.35), v(1.36, -0.75), v(1.12, -1.25), v(1.04, -1.22), v(1.18, -0.55), v(1.25, 0.5), v(1.24, 1.55), v(1.22, 1.9), v(1.26, 1.95)];
-  part(0.35).add(new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(cowl).getPoints(90), 128, ...CUT), new THREE.MeshStandardMaterial({ color: 0x0b3fd1, metalness: 0.35, roughness: 0.3, side: THREE.DoubleSide })));
+  part(0.35).add(new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(cowl).getPoints(90), 128, ...CUT), new THREE.MeshStandardMaterial({ color: 0x4c6192, metalness: 0.35, roughness: 0.3, side: THREE.DoubleSide })));
 
   const fan = part(1.5, 1);
-  fan.add(new THREE.Mesh(new THREE.LatheGeometry([v(0, 2.32), v(0.16, 2.2), v(0.3, 1.98), v(0.36, 1.82), v(0, 1.82)], 48), metal(0xd91f27, { metalness: 0.4 })));
+  fan.add(new THREE.Mesh(new THREE.LatheGeometry([v(0, 2.32), v(0.16, 2.2), v(0.3, 1.98), v(0.36, 1.82), v(0, 1.82)], 48), metal(0xa85a50, { metalness: 0.4 })));
   const blades = (group, y, inner, outer, width, count, pitch, material) => {
     const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(outer - inner, width, 0.025), material, count);
     const d = new THREE.Object3D();
@@ -93,7 +93,7 @@ export function createEngine(root) {
   stages([[1.45, 0.86], [1.3, 0.8], [1.15, 0.74]], 0xc6cfdd, 0.95, 34);
   stages([[0.95, 0.66], [0.82, 0.62], [0.69, 0.58], [0.56, 0.55], [0.43, 0.52]], 0xb0bccd, 0.4, 40);
   const burner = part(-0.15);
-  const flame = new THREE.MeshStandardMaterial({ color: 0xf7c81e, emissive: 0xff6a1a, emissiveIntensity: 1.2, roughness: 0.5 });
+  const flame = new THREE.MeshStandardMaterial({ color: 0xecc65a, emissive: 0xff6a1a, emissiveIntensity: 1.2, roughness: 0.5 });
   hot.push([flame, 1.2]);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.1, 24, 96), flame);
   ring.rotation.x = Math.PI / 2;
