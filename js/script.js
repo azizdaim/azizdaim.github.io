@@ -71,13 +71,9 @@ $("#album").addEventListener("pointermove", (e) =>
    On touch screens they are tap only, because a draggable this big would swallow page scrolling. */
 const touch = matchMedia("(pointer: coarse)").matches;
 if (touch) $("#hero-hint").textContent = "Tap to stick me in";
-let stuck = 12;
 function stick(sticker, then) {
   const first = !sticker.classList.contains("is-stuck");
-  if (first) {
-    sticker.classList.add("is-stuck");
-    $("#tally").textContent = ++stuck;
-  }
+  sticker.classList.add("is-stuck");
   gsap.timeline({ onComplete: then })
     .to(sticker, { x: 0, y: 0, rotation: 0, scale: 1.07, duration: calm ? 0 : 0.28, ease: "power3.out" })
     .to(sticker, { scale: 1, duration: calm ? 0 : 0.5, ease: "back.out(3)" });

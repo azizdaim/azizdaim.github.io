@@ -39,8 +39,6 @@ ul, ol { list-style: none; }
 .nav-links { display: flex; gap: .25rem; margin-left: auto; }
 .nav-links a { display: block; padding: .55rem .85rem; font-weight: 750; text-decoration: none; transition: background .25s, color .25s; }
 .nav-links a:hover, .nav-links a[aria-current] { background: var(--yellow); color: var(--navy); }
-.tally { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tally b { color: var(--yellow); }
 
 /* Buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: .6rem 1.35rem; border: 0; font-weight: 800; text-decoration: none; cursor: pointer; transition: transform .35s var(--out), background .25s, color .25s; }
@@ -262,7 +260,6 @@ li > .cert:hover { transform: rotate(0) scale(1.03); }
   .wall { grid-template-columns: repeat(3, 1fr); }
   .wall-head { grid-column: 1 / -1; }
   .pile { grid-template-columns: 1fr; }
-  .tally { display: none; }
 }
 @media (max-width: 860px) {
   .navbar { padding: 0 .5rem; gap: 0; }
