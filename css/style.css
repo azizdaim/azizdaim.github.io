@@ -232,7 +232,7 @@ input[type="range"]::-moz-range-thumb { width: 1.4rem; height: 1.8rem; border: 4
 .facts div { display: grid; grid-template-columns: 9rem 1fr; padding: .7rem 0; border-bottom: 2px solid var(--navy); }
 .facts dt { font-weight: 850; }
 .certs ul { display: grid; gap: 1.1rem; margin-top: 1rem; }
-.cert { display: grid; align-content: end; min-height: 6rem; padding: .8rem 1.2rem; border: 8px solid var(--white); border-radius: 6px; text-decoration: none; line-height: 1.25; box-shadow: 0 5px 16px rgb(10 26 63 / .3); transition: transform .5s var(--out); }
+.cert { display: grid; align-content: end; min-height: 8.5rem; padding: 1rem 1.2rem; border: 8px solid var(--white); border-radius: 6px; text-decoration: none; line-height: 1.25; box-shadow: 0 5px 16px rgb(10 26 63 / .3); transition: transform .5s var(--out); }
 .cert b { font: 400 1.35rem/1.1 var(--display); text-decoration: underline; text-decoration-thickness: 2px; }
 .cert span { font-weight: 700; }
 li:nth-child(odd) > .cert { transform: rotate(-1.5deg); }

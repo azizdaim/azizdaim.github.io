@@ -107,7 +107,7 @@ $$("[data-loose]").forEach((sticker) => {
 
 /* Turbofan: one function owns everything that depends on the flight number */
 const copy = $("#turbofan"), slider = $("#cycle");
-let engineId = "31", cycle = 1, ageing = null;
+let engineId = "31", cycle = 1;
 const CAP = 126.66; // chart height in flights, just above the model's 125 limit
 const chartPath = (values) => "M" + values.map((v, i) => `${(i / (values.length - 1) * 400).toFixed(1)} ${(130 - Math.min(v, 125) / CAP * 130).toFixed(1)}`).join("L");
 function showCycle(n) {
@@ -134,15 +134,11 @@ function showEngine(id) {
   slider.max = life.length;
   $("#line-model").setAttribute("d", chartPath(life));
   $("#line-true").setAttribute("d", chartPath(life.map((_, i) => left + life.length - 1 - i)));
-  showCycle(ageing ? 1 + ageing.progress * (life.length - 1) : cycle);
+  showCycle(cycle);
 }
 $("#engine-pick").innerHTML = Object.keys(ENGINES).map((id) => `<button type="button" data-id="${id}" aria-label="Engine ${id}">${id}</button>`).join("");
 $$("#engine-pick button").forEach((b, _, all) => b.addEventListener("click", () => { press(all, b); showEngine(b.dataset.id); }));
-slider.addEventListener("input", () => {
-  // While pinned, scroll position is the source of truth, so the slider moves the page
-  if (ageing) scrollTo(0, ageing.start + (slider.value - 1) / (slider.max - 1) * (ageing.end - ageing.start));
-  else showCycle(+slider.value);
-});
+slider.addEventListener("input", () => showCycle(+slider.value));
 press($$("#engine-pick button"), $("#engine-pick button"));
 showEngine("31");
 let turn = null;
@@ -155,6 +151,20 @@ stage.addEventListener("pointermove", (e) => {
   turn = { x: e.clientX, y: e.clientY };
 });
 ["pointerup", "pointercancel"].forEach((type) => stage.addEventListener(type, () => { turn = null; }));
+// The wheel wears the engine only while the cursor is on it, and goes back to the page at either end of its life
+let flight = 1; // unrounded, so small trackpad steps add up
+stage.addEventListener("wheel", (e) => {
+  const { top, bottom, height } = stage.getBoundingClientRect();
+  const inView = Math.min(bottom, innerHeight) - Math.max(top, 0) > height * 0.75;
+  const last = ENGINES[engineId].life.length;
+  // Not cancelable means the page is already mid-scroll, so let it pass
+  if (!inView || !e.cancelable || e.ctrlKey || !e.deltaY || cycle === (e.deltaY > 0 ? last : 1)) return;
+  e.preventDefault();
+  if (Math.round(flight) !== cycle) flight = cycle;
+  const pixels = e.deltaY * (e.deltaMode ? 16 : 1); // Firefox can report lines
+  flight = gsap.utils.clamp(1, last, flight + pixels / 1500 * last);
+  showCycle(flight);
+}, { passive: false });
 
 /* AquaGrid */
 const city = $("#city");
@@ -348,7 +358,7 @@ Draggable.create("#pile li", { type: touch ? "x" : "x,y", bounds: "#skills", ine
 
 /* Navigation highlight */
 $$("#projects, #about, #skills, #contact").forEach((section) => ScrollTrigger.create({
-  trigger: section, start: "top 50%", end: "bottom 50%", refreshPriority: -1,
+  trigger: section, start: "top 50%", end: "bottom 50%",
   onToggle: ({ isActive }) => { const a = $(`.nav-links a[href="#${section.id}"]`); isActive ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); },
 }));
 
@@ -366,14 +376,12 @@ mm.add("(prefers-reduced-motion: no-preference)", () => {
   gsap.from(".pile li", { y: () => gsap.utils.random(-260, -90), rotation: "random(-50, 50)", duration: 1, ease: "bounce.out", stagger: { each: 0.025, from: "random" }, scrollTrigger: { trigger: "#pile", start: "top 78%", once: true } });
 });
 mm.add("(prefers-reduced-motion: no-preference) and (min-width: 1101px) and (min-height: 660px)", () => {
-  // The engine arrives in pieces, assembles, then ages as you scroll
+  // The engine arrives in pieces, then assembles itself
   const apart = { v: 1 };
-  gsap.to(apart, { v: 0, ease: "none", onUpdate: () => engines.big?.set({ explode: apart.v }), scrollTrigger: { trigger: "#turbofan", start: "top 85%", end: "top top", scrub: true, refreshPriority: 2 } });
-  ageing = ScrollTrigger.create({
-    trigger: "#turbofan", start: "top top", end: "+=220%", pin: true, refreshPriority: 1,
-    onUpdate: (self) => showCycle(1 + self.progress * (ENGINES[engineId].life.length - 1)),
-  });
-  return () => { ageing = null; engines.big?.set({ explode: 0 }); };
+  const pull = () => engines.big?.set({ explode: apart.v });
+  ScrollTrigger.create({ trigger: "#turbofan", start: "top bottom", once: true, onEnter: pull });
+  gsap.to(apart, { v: 0, duration: 1.4, ease: "power2.inOut", onUpdate: pull, scrollTrigger: { trigger: "#turbofan", start: "top 45%", once: true } });
+  return () => engines.big?.set({ explode: 0 });
 });
 document.fonts.ready.then(() => ScrollTrigger.refresh());
 if (location.hash) addEventListener("load", () => goTo(location.hash), { once: true });
