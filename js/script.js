@@ -151,20 +151,6 @@ stage.addEventListener("pointermove", (e) => {
   turn = { x: e.clientX, y: e.clientY };
 });
 ["pointerup", "pointercancel"].forEach((type) => stage.addEventListener(type, () => { turn = null; }));
-// The wheel wears the engine only while the cursor is on it, and goes back to the page at either end of its life
-let flight = 1; // unrounded, so small trackpad steps add up
-stage.addEventListener("wheel", (e) => {
-  const { top, bottom, height } = stage.getBoundingClientRect();
-  const inView = Math.min(bottom, innerHeight) - Math.max(top, 0) > height * 0.75;
-  const last = ENGINES[engineId].life.length;
-  // Not cancelable means the page is already mid-scroll, so let it pass
-  if (!inView || !e.cancelable || e.ctrlKey || !e.deltaY || cycle === (e.deltaY > 0 ? last : 1)) return;
-  e.preventDefault();
-  if (Math.round(flight) !== cycle) flight = cycle;
-  const pixels = e.deltaY * (e.deltaMode ? 16 : 1); // Firefox can report lines
-  flight = gsap.utils.clamp(1, last, flight + pixels / 1500 * last);
-  showCycle(flight);
-}, { passive: false });
 
 /* AquaGrid */
 const city = $("#city");
