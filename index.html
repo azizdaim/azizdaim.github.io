@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#17213d">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 
@@ -164,11 +164,28 @@
 </section>
 
 <section id="analyzer" class="analyzer" aria-labelledby="analyzer-title">
-  <video class="analyzer-video" controls preload="none" poster="images/game-analyzer.jpg" width="1920" height="1080" aria-label="Demo of AI Game Analyzer, 95 seconds"><source src="media/game-analyzer-demo.mp4" type="video/mp4"></video>
+  <div class="ga-board" id="ga-board">
+    <div class="ga-verdict" aria-live="polite"><p class="ga-status"><span class="ga-word"></span> <span class="ga-delta"></span></p><p class="ga-explain"></p></div>
+    <div class="ga-band" data-band="0">
+      <div class="ga-band-head"><h3>Latest 30 days</h3><p class="ga-rate"><small></small><b></b></p></div>
+      <div class="ga-weave" role="group" aria-label="Latest 30 days, oldest match first. Arrow keys move, Enter flips."></div>
+      <div class="ga-edit"><button type="button" data-step="-1">Remove a match</button><button type="button" data-step="1">Add a win</button></div>
+    </div>
+    <div class="ga-band" data-band="1">
+      <div class="ga-band-head"><h3>30 days before</h3><p class="ga-rate"><small></small><b></b></p></div>
+      <div class="ga-weave" role="group" aria-label="30 days before, oldest match first. Arrow keys move, Enter flips."></div>
+      <div class="ga-edit"><button type="button" data-step="-1">Remove a match</button><button type="button" data-step="1">Add a win</button></div>
+    </div>
+    <div class="ga-foot">
+      <p class="ga-key"><span><svg class="ga-stitch" viewBox="0 0 16 17" aria-hidden="true"><path d="M1 15 8 2l7 13z"/></svg>Win</span><span><svg class="ga-stitch is-loss" viewBox="0 0 16 17" aria-hidden="true"><path d="M1 15 8 2l7 13z"/></svg>Loss</span><span><svg class="ga-stitch is-missing" viewBox="0 0 16 17" aria-hidden="true"><path d="M2 2h12v13H2z"/></svg>Missing from the 10 needed</span></p>
+      <button type="button" class="ga-reset" disabled>Back to the demo data</button>
+    </div>
+  </div>
   <div class="analyzer-copy">
     <h2 id="analyzer-title">Did your win rate really change?</h2>
-    <p>AI Game Analyzer reads your match history and compares two equal periods. It shows every match behind the answer, and says so when there are too few to tell.</p>
-    <p class="proof">Built by a team of two with Python, SQLite and JavaScript. Bad rows in an import are listed with their reasons, passwords are stored as salted hashes, and 37 tests pass. The demo uses synthetic data.</p>
+    <p>AI Game Analyzer compares two equal periods of your match history. Tap a match to flip it, or remove matches until a period has fewer than 10, and watch it refuse to guess.</p>
+    <p class="proof">This is the app's own comparison rule, ported from its Python and run on the demo's synthetic matches. A change of 5.0 points or more counts. Built by a team of two with Python, SQLite and JavaScript, with 37 passing tests.</p>
+    <p class="links"><a class="btn btn-secondary" href="media/game-analyzer-demo.mp4">Watch the 95-second demo</a></p>
   </div>
 </section>
 
@@ -272,6 +289,6 @@
 <script src="js/vendor/InertiaPlugin.min.js"></script>
 <script src="js/data.js"></script>
 <script src="js/aquagrid.js"></script>
-<script src="js/script.js?v=6"></script>
+<script src="js/script.js?v=7"></script>
 </body>
 </html>

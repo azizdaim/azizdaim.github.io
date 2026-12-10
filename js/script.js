@@ -277,6 +277,83 @@ playButton.addEventListener("click", () => {
 });
 seasonSlider.addEventListener("input", () => { stopSeasons(); showSeason(seasonSlider.value); });
 
+/* Game Analyzer: compare() from analytics.py, run on the demo's synthetic matches */
+const MIN_MATCHES = 10, THRESHOLD_PP = 5, MAX_MATCHES = 40;
+const winRate = (w, n) => n ? Math.floor((2000 * w + n) / (2 * n)) / 10 : null; // one decimal, halves up
+const plural = (n) => `${n} completed match${n === 1 ? "" : "es"}`;
+function compareWindows(cur, prev) {
+  const tally = (o) => { const w = o.filter((x) => x === "win").length; return { w, n: o.length, rate: winRate(w, o.length) }; };
+  const a = tally(cur), b = tally(prev);
+  if (Math.min(a.n, b.n) < MIN_MATCHES) return { status: "insufficient", a, b,
+    text: `Insufficient data: the latest 30 days hold ${plural(a.n)} and the 30 days before hold ${plural(b.n)}. Each window needs at least ${MIN_MATCHES}.` };
+  const change = Math.round((a.rate - b.rate) * 10) / 10;
+  const signed = `${change >= 0 ? "+" : ""}${change.toFixed(1)}`;
+  return { status: change >= THRESHOLD_PP ? "improving" : change <= -THRESHOLD_PP ? "declining" : "stable", a, b, signed,
+    text: `Your Valorant win rate is ${a.rate.toFixed(1)}% over ${plural(a.n)} in the latest 30 days. In the 30 days before, it was ${b.rate.toFixed(1)}% over ${plural(b.n)}. That is a change of ${signed} percentage points. The records do not show what caused it.` };
+}
+// Same counts as the demo (23 of 37, 17 of 35) in a fixed shuffled order.
+function demoMatches(wins, n, seed) {
+  const o = Array.from({ length: n }, (_, i) => i < wins ? "win" : "loss");
+  for (let i = n - 1; i > 0; i--) { seed = (seed * 16807) % 2147483647; const k = seed % (i + 1); [o[i], o[k]] = [o[k], o[i]]; }
+  return o;
+}
+const DEMO = [demoMatches(23, 37, 7), demoMatches(17, 35, 11)];
+const gaBands = DEMO.map((o) => [...o]), gaFocus = [0, 0];
+const STATUS_WORD = { improving: "Improving", declining: "Declining", stable: "Stable", insufficient: "Too few to tell" };
+const stitchSVG = (kind) => `<svg class="ga-stitch${kind === "win" ? "" : " is-" + kind}" viewBox="0 0 16 17" aria-hidden="true"><path d="${kind === "missing" ? "M2 2h12v13H2z" : "M1 15 8 2l7 13z"}"/></svg>`;
+const matchLabel = (i, r) => `Match ${i + 1}: ${r}. Flip to ${r === "win" ? "loss" : "win"}`;
+function drawBand(i) {
+  const weave = $$(".ga-weave")[i], o = gaBands[i];
+  gaFocus[i] = Math.min(gaFocus[i], Math.max(0, o.length - 1));
+  weave.innerHTML = o.map((r, k) => `<button type="button" data-i="${k}" tabindex="${k === gaFocus[i] ? 0 : -1}" aria-label="${matchLabel(k, r)}">${stitchSVG(r)}</button>`).join("")
+    + `<span aria-hidden="true">${stitchSVG("missing")}</span>`.repeat(Math.max(0, MIN_MATCHES - o.length));
+  const [less, more] = $$(".ga-edit button", weave.parentElement);
+  less.disabled = !o.length; more.disabled = o.length >= MAX_MATCHES;
+}
+let gaLast = "";
+function drawVerdict() {
+  const v = compareWindows(gaBands[0], gaBands[1]), status = $(".ga-status");
+  status.className = `ga-status is-${v.status}`;
+  if (gaLast && gaLast !== v.status) { void status.offsetWidth; status.classList.add("slap"); }
+  gaLast = v.status;
+  $(".ga-word").textContent = STATUS_WORD[v.status];
+  $(".ga-delta").textContent = v.signed ? `${v.signed} pp` : "";
+  $(".ga-explain").textContent = v.text;
+  [v.a, v.b].forEach((t, i) => {
+    const [small, big] = $$(".ga-rate > *", $$(".ga-band")[i]);
+    const pct = t.rate === null ? "none" : `${t.rate.toFixed(1)}%`;
+    if (v.status === "insufficient") { small.textContent = `Win rate ${pct}`; big.textContent = t.n < MIN_MATCHES ? `${t.n} of ${MIN_MATCHES} matches` : `${t.n} matches`; }
+    else { small.textContent = plural(t.n); big.textContent = pct; }
+  });
+  $(".ga-reset").disabled = gaBands.every((o, i) => o.join() === DEMO[i].join());
+}
+$$(".ga-band").forEach((band, i) => {
+  const weave = $(".ga-weave", band);
+  weave.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const k = +b.dataset.i, r = gaBands[i][k] = gaBands[i][k] === "win" ? "loss" : "win";
+    $(".ga-stitch", b).classList.toggle("is-loss", r === "loss");
+    b.setAttribute("aria-label", matchLabel(k, r));
+    drawVerdict();
+  });
+  weave.addEventListener("keydown", (e) => {
+    const n = gaBands[i].length, k = { ArrowRight: gaFocus[i] + 1, ArrowDown: gaFocus[i] + 1, ArrowLeft: gaFocus[i] - 1, ArrowUp: gaFocus[i] - 1, Home: 0, End: n - 1 }[e.key];
+    if (k === undefined || !n) return;
+    e.preventDefault();
+    const buttons = $$("button", weave);
+    buttons[gaFocus[i]].tabIndex = -1;
+    gaFocus[i] = Math.max(0, Math.min(n - 1, k));
+    buttons[gaFocus[i]].tabIndex = 0; buttons[gaFocus[i]].focus();
+  });
+  weave.addEventListener("focusin", (e) => { const b = e.target.closest("button"); if (b) gaFocus[i] = +b.dataset.i; });
+  $$(".ga-edit button", band).forEach((btn) => btn.addEventListener("click", () => {
+    if (+btn.dataset.step < 0) gaBands[i].pop(); else gaBands[i].push("win");
+    drawBand(i); drawVerdict();
+  }));
+});
+$(".ga-reset").addEventListener("click", () => { DEMO.forEach((o, i) => { gaBands[i] = [...o]; drawBand(i); }); drawVerdict(); });
+gaBands.forEach((_, i) => drawBand(i)); drawVerdict();
+
 /* Wall: flip a sticker over */
 function flip(card, open) {
   const front = $(".flip-front", card), back = $(".flip-back", card);
