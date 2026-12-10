@@ -277,49 +277,6 @@ playButton.addEventListener("click", () => {
 });
 seasonSlider.addEventListener("input", () => { stopSeasons(); showSeason(seasonSlider.value); });
 
-/* Weather: same Open-Meteo requests and wording as weather_service.py */
-const WEATHER = { 0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow", 80: "Light rain showers", 81: "Rain showers", 82: "Heavy rain showers", 95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Thunderstorm with heavy hail" };
-const SUN = '<circle cx="20" cy="20" r="10" fill="#ecc65a"/><path d="M20 1v5M20 34v5M1 20h5M34 20h5M6.500 6.500l3.500 3.500M30 30l3.500 3.500M6.500 33.500l3.500-3.500M30 10l3.500-3.500"/>';
-const CLOUD = '<path d="M11 29a7 7 0 0 1 0-14 10 10 0 0 1 19-2 8 8 0 0 1 1 16z" fill="#fff"/>';
-function skyIcon(code) {
-  const art = code <= 1 ? SUN : code === 2 ? `<g transform="translate(13 -7) scale(.75)">${SUN}</g>${CLOUD}` : code < 50 ? CLOUD : CLOUD + (code >= 71 && code <= 75 ? '<path d="M12 36h.1M21 36h.1M30 36h.1"/>' : code >= 95 ? '<path d="m22 27-5 7h6l-4 6"/>' : '<path d="m13 33-2 6M22 33l-2 6M31 33l-2 6"/>');
-  return `<svg class="sky-icon" viewBox="0 0 40 40" fill="none" stroke="#17213d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${art}</svg>`;
-}
-const getJSON = async (url, params) => {
-  const response = await fetch(`${url}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(10000) });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return response.json();
-};
-let weatherRequest = 0;
-async function showWeather(name) {
-  const box = $("#weather-result"), request = ++weatherRequest;
-  const say = (text) => { const p = document.createElement("p"); p.textContent = text; box.replaceChildren(p); };
-  say(`Loading ${name}…`);
-  try {
-    const place = (await getJSON("https://geocoding-api.open-meteo.com/v1/search", { name, count: 1, language: "en", format: "json" })).results?.[0];
-    if (request !== weatherRequest) return;
-    if (!place) return say(`I couldn't find "${name}". Check the spelling or try a bigger city nearby.`);
-    const { current: now, daily } = await getJSON("https://api.open-meteo.com/v1/forecast", {
-      latitude: place.latitude, longitude: place.longitude, forecast_days: 5, timezone: "auto",
-      current: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,wind_speed_10m,weather_code",
-      daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
-    });
-    if (request !== weatherRequest) return;
-    const r = Math.round;
-    box.innerHTML = `<div class="weather-now"><b>${r(now.temperature_2m)}°</b><p><span data-place></span><br>${WEATHER[now.weather_code] ?? "Unknown weather"}, feels like ${r(now.apparent_temperature)}°<br>Humidity ${r(now.relative_humidity_2m)}%, wind ${r(now.wind_speed_10m)} km/h</p></div>
-      <ol class="days">${daily.time.map((day, i) => `<li>${skyIcon(daily.weather_code[i])}<b>${new Date(day + "T12:00").toLocaleDateString("en", { weekday: "short" })}</b>${r(daily.temperature_2m_max[i])}° / ${r(daily.temperature_2m_min[i])}°<br>Rain ${r(daily.precipitation_probability_max[i] ?? 0)}%</li>`).join("")}</ol>`;
-    $("[data-place]", box).textContent = [place.name, place.country].filter(Boolean).join(", "); // text, not HTML: it comes from outside
-  } catch (error) {
-    if (request === weatherRequest) say("The weather service didn't answer. Check your connection and try again.");
-  }
-}
-$("#weather-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const name = $("#city-name").value.trim();
-  if (name) showWeather(name);
-});
-ScrollTrigger.create({ trigger: "#weather", start: "top 150%", once: true, onEnter: () => showWeather("Jeddah") });
-
 /* Wall: flip a sticker over */
 function flip(card, open) {
   const front = $(".flip-front", card), back = $(".flip-back", card);
